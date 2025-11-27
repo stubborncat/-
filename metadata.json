@@ -1,0 +1,7 @@
+{
+  "name": "Copy of StockSnap",
+  "description": "Professional supermarket inventory management with iOS aesthetics. Features AI-powered product recognition, batch tracking, shelf management, and daily stock reconciliation.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
