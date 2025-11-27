@@ -40,11 +40,12 @@ export const Button: React.FC<{
 };
 
 // iOS-style Input
-export const Input: React.FC<React.InputHTMLAttributes<HTMLInputElement> & { label?: string }> = ({ label, className = '', ...props }) => (
-  <div className="mb-4">
+// Updated with relative positioning and z-index to prevent overlap issues
+export const Input: React.FC<React.InputHTMLAttributes<HTMLInputElement> & { label?: string; wrapperClassName?: string }> = ({ label, className = '', wrapperClassName = '', ...props }) => (
+  <div className={`mb-4 relative isolate ${wrapperClassName}`}>
     {label && <label className="block text-[12px] font-medium text-gray-500 mb-1.5 ml-1">{label}</label>}
     <input 
-      className={`w-full bg-[#F2F2F7] border-none rounded-[12px] px-4 py-3 text-[15px] focus:ring-2 focus:ring-[#007AFF]/20 focus:bg-white transition-all outline-none placeholder-gray-400 ${className}`}
+      className={`relative z-10 w-full bg-[#F2F2F7] border-none rounded-[12px] px-4 py-3 text-[15px] focus:ring-2 focus:ring-[#007AFF]/20 focus:bg-white transition-all outline-none placeholder-gray-400 ${className}`}
       {...props}
     />
   </div>
@@ -81,7 +82,7 @@ export const SegmentedControl: React.FC<{
 // Header Component
 // Smaller title size for a more modern iOS feel
 export const Header: React.FC<{ title: string; action?: React.ReactNode; leftAction?: React.ReactNode; transparent?: boolean }> = ({ title, action, leftAction, transparent = false }) => (
-  <div className={`pt-12 pb-2 px-5 flex justify-between items-end sticky top-0 z-30 transition-colors ${transparent ? 'bg-transparent' : 'header-glass'}`}>
+  <div className={`pt-12 pb-2 px-5 flex justify-between items-end sticky top-0 z-40 transition-colors ${transparent ? 'bg-transparent' : 'header-glass'}`}>
     <div className="flex items-center gap-2">
       {leftAction && <div className="mr-1 -ml-2">{leftAction}</div>}
       <h1 className="text-[28px] font-bold tracking-tight text-[#1c1c1e] leading-tight">{title}</h1>

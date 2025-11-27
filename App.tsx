@@ -40,6 +40,19 @@ const getStartOfPeriod = (period: 'DAILY' | 'WEEKLY' | 'MONTHLY'): Date => {
   return start;
 };
 
+// Prevent invalid characters for number inputs (e, -, +)
+const preventInvalidNumberInput = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  if (['e', 'E', '+', '-', '.'].includes(e.key)) {
+    e.preventDefault();
+  }
+};
+
+const preventInvalidPriceInput = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  if (['e', 'E', '-', '+'].includes(e.key)) {
+    e.preventDefault();
+  }
+};
+
 // --- Components for Specific Views ---
 
 // 1. Dashboard / Home View
@@ -501,6 +514,7 @@ const AddStockView: React.FC<{
                     value={newName} 
                     onChange={e => setNewName(e.target.value)} 
                     className="font-bold mb-2 !text-[18px] !py-2 !px-0 !bg-transparent !rounded-none border-b !border-gray-200 focus:!ring-0"
+                    wrapperClassName="mb-2"
                   />
                   {/* Category Chips */}
                   <div className="flex flex-wrap gap-2">
@@ -536,8 +550,9 @@ const AddStockView: React.FC<{
                     type="number"
                     placeholder="0.00"
                     value={costPrice}
+                    onKeyDown={preventInvalidPriceInput}
                     onChange={e => setCostPrice(e.target.value)}
-                    className="!mb-0"
+                    wrapperClassName="mb-0"
                   />
                 </div>
                 <div className="flex-1">
@@ -546,8 +561,10 @@ const AddStockView: React.FC<{
                     type="number"
                     placeholder="0.00"
                     value={sellingPrice}
+                    onKeyDown={preventInvalidPriceInput}
                     onChange={e => setSellingPrice(e.target.value)}
-                    className="!mb-0 text-[#007AFF] font-bold"
+                    className="text-[#007AFF] font-bold"
+                    wrapperClassName="mb-0"
                   />
                 </div>
               </div>
@@ -557,8 +574,8 @@ const AddStockView: React.FC<{
           <div className="space-y-3">
              <h3 className="font-bold text-[16px] text-gray-900 ml-1">库存与位置</h3>
              
-             {/* Unified Card for Layout Stability */}
-             <div className="bg-white p-5 rounded-[18px] shadow-sm space-y-5">
+             {/* Unified Card for Layout Stability - Using flex-col and manual spacing instead of space-y for better control */}
+             <div className="bg-white p-5 rounded-[18px] shadow-sm flex flex-col gap-5">
                <div>
                   <label className="text-[11px] font-semibold text-gray-400 mb-2.5 block ml-1">存放位置类型</label>
                   <SegmentedControl 
@@ -573,19 +590,22 @@ const AddStockView: React.FC<{
                  placeholder={locationType === LocationType.SHELF ? "例如: A区 3号货架" : "例如: 1号仓库 B排"}
                  value={locationName}
                  onChange={e => setLocationName(e.target.value)}
-                 className="!mb-0"
+                 wrapperClassName="mb-0"
                />
 
-               {/* Box Size - Always rendered if Warehouse, but without conditional animation to prevent layout shifts/z-index issues */}
+               {/* Box Size - Conditionally rendered */}
                {locationType === LocationType.WAREHOUSE && (
                  <div className="pt-1">
                    <Input 
                       label="每箱规格 (件/箱)" 
                       type="number"
+                      min="1"
+                      onKeyDown={preventInvalidNumberInput}
                       placeholder="例如: 24" 
                       value={boxSize}
                       onChange={e => setBoxSize(e.target.value)}
-                      className="border-orange-200 bg-orange-50/50 focus:bg-white text-orange-700 !mb-1"
+                      className="border-orange-200 bg-orange-50/50 focus:bg-white text-orange-700"
+                      wrapperClassName="mb-1"
                    />
                    <p className="text-[10px] text-orange-400 ml-1 mt-1">用于货架补货时自动换算扣减库房库存</p>
                  </div>
@@ -598,10 +618,12 @@ const AddStockView: React.FC<{
                       type="number" 
                       min="1"
                       step="1"
+                      onKeyDown={preventInvalidNumberInput}
                       placeholder="0" 
                       value={quantity}
                       onChange={e => setQuantity(e.target.value)}
-                      className="text-[18px] font-bold !mb-0 text-[#007AFF]"
+                      className="text-[18px] font-bold text-[#007AFF]"
+                      wrapperClassName="mb-0"
                     />
                  </div>
                  <div className="flex-1">
@@ -610,7 +632,7 @@ const AddStockView: React.FC<{
                       type="date" 
                       value={expiry}
                       onChange={e => setExpiry(e.target.value)}
-                      className="!mb-0"
+                      wrapperClassName="mb-0"
                     />
                  </div>
                </div>
@@ -782,6 +804,7 @@ const DailyCountView: React.FC<{
                     <input 
                       type="number" 
                       autoFocus
+                      onKeyDown={preventInvalidNumberInput}
                       className="flex-1 bg-white border border-gray-200 rounded-[10px] px-3 py-2 text-[18px] font-bold outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
                       value={tempCount}
                       onChange={e => setTempCount(e.target.value)}
